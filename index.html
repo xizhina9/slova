@@ -393,7 +393,10 @@ function start(mode){
     const due=shuffle(P.filter(isDue));
     const fresh=shuffle(P.filter(w=>status(w)==='new'));
     const rest=shuffle(P.filter(w=>!isDue(w)&&status(w)!=='new'));
-    list_=[...due,...fresh,...rest];
+    // доля новых слов в каждой сессии (~30 %), чтобы долг по повторениям не вытеснял их совсем
+    const nNew=Math.min(fresh.length, Math.max(3, Math.round(settings.size*0.3)));
+    const nDue=Math.min(due.length, settings.size-nNew);
+    list_=[...due.slice(0,nDue), ...fresh.slice(0,nNew), ...due.slice(nDue), ...fresh.slice(nNew), ...rest];
   }
   const queue=shuffle(list_.slice(0, errorsOnly ? list_.length : settings.size));
   session={kind:'words', mode, errorsOnly, queue, i:0, first:{}, wrong:[], retried:new Set()};
